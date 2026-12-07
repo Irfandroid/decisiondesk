@@ -1,0 +1,72 @@
+{
+  "version": "german-logreg-v1",
+  "trained_at": "2026-12-07T17:28:36+00:00",
+  "dataset": "UCI Statlog German Credit Data (1000 rows, 1994)",
+  "target": "P(bad payer)",
+  "intercept": -1.009057,
+  "features": [
+    {
+      "name": "duration_months",
+      "weight": 0.518402,
+      "mean": 20.665,
+      "std": 11.920267
+    },
+    {
+      "name": "age",
+      "weight": -0.113633,
+      "mean": 35.97125,
+      "std": 11.66878
+    },
+    {
+      "name": "employment_ordinal",
+      "weight": -0.233113,
+      "mean": 2.41375,
+      "std": 1.209364
+    },
+    {
+      "name": "credit_history_ordinal",
+      "weight": 0.409779,
+      "mean": 1.9775,
+      "std": 1.470372
+    },
+    {
+      "name": "purpose_vehicle",
+      "weight": 0.052053,
+      "mean": 0.33875,
+      "std": 0.473285
+    },
+    {
+      "name": "purpose_education",
+      "weight": 0.049102,
+      "mean": 0.05625,
+      "std": 0.230404
+    },
+    {
+      "name": "purpose_business",
+      "weight": -0.061029,
+      "mean": 0.09375,
+      "std": 0.291481
+    },
+    {
+      "name": "purpose_home",
+      "weight": 0.11649,
+      "mean": 0.02,
+      "std": 0.14
+    },
+    {
+      "name": "purpose_personal",
+      "weight": -0.068948,
+      "mean": 0.49125,
+      "std": 0.499923
+    }
+  ],
+  "metrics": {
+    "auc": 0.6817,
+    "accuracy": 0.655,
+    "precision_bad": 0.5,
+    "recall_bad": 0.2029,
+    "bad_rate": 0.345,
+    "n": 200,
+    "train_auc": 0.7125
+  }
+}

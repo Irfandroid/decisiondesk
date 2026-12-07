@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DecisionDesk - credit decisions with guardrails</title>
+  <meta name="description" content="Real-time credit risk scoring with deterministic guardrails, human review, and an audit trail." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="glow glow-a" aria-hidden="true"></div>
+  <div class="glow glow-b" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="DecisionDesk home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 7-8"/><path d="M14 7h5v5"/></svg>
+      </span>
+      <span>DecisionDesk</span>
+    </a>
+    <div class="nav-right">
+      <span class="model-badge" id="model-badge">model: loading</span>
+      <a class="ghost-link" href="https://github.com/Irfandroid/credit-decision-engine" target="_blank" rel="noreferrer">Source</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">AI-assisted credit decisioning</p>
+      <h1>Credit decisions in milliseconds.<br /><span>Accountable by design.</span></h1>
+      <p class="lede">
+        A trained risk model scores the application. Deterministic guardrails can override it.
+        Anything ambiguous goes to a human, and every step is written to an audit trail.
+      </p>
+      <div class="stats" id="stats" aria-live="polite">
+        <div class="stat"><span class="stat-label">Applications</span><span class="stat-value" id="stat-total">-</span></div>
+        <div class="stat"><span class="stat-label">Straight-through</span><span class="stat-value" id="stat-auto">-</span></div>
+        <div class="stat"><span class="stat-label">Awaiting review</span><span class="stat-value" id="stat-review">-</span></div>
+        <div class="stat"><span class="stat-label">Avg. risk</span><span class="stat-value" id="stat-risk">-</span></div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card form-card">
+        <div class="card-head">
+          <h2>New application</h2>
+          <span class="hint">Scored server-side</span>
+        </div>
+        <form id="loan-form" novalidate>
+          <div class="field-row">
+            <label class="field">
+              <span>Amount (IDR)</span>
+              <input id="amount" name="amount" type="number" min="1000000" max="500000000" step="500000" inputmode="numeric" required placeholder="15000000" />
+            </label>
+            <label class="field">
+              <span>Tenor (months)</span>
+              <input id="tenor" name="tenor" type="number" min="3" max="60" step="1" required value="12" />
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span>Monthly income (IDR)</span>
+              <input id="income" name="income" type="number" min="500000" step="100000" required placeholder="8000000" />
+            </label>
+            <label class="field">
+              <span>Existing monthly debt (IDR)</span>
+              <input id="debt" name="debt" type="number" min="0" step="100000" value="0" />
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span>Employment</span>
+              <select id="employment" name="employment" required>
+                <option value="permanent">Permanent employee</option>
+                <option value="contract">Contract</option>
+                <option value="self_employed">Self-employed</option>
+                <option value="unemployed">Unemployed</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Purpose</span>
+              <select id="purpose" name="purpose" required>
+                <option value="personal">Personal</option>
+                <option value="vehicle">Vehicle</option>
+                <option value="home">Home improvement</option>
+                <option value="education">Education</option>
+                <option value="medical">Medical</option>
+                <option value="business">Business</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span>Applicant age</span>
+              <input id="age" name="age" type="number" min="18" max="80" required placeholder="28" />
+            </label>
+            <label class="field">
+              <span>Credit history (months)</span>
+              <input id="credit" name="credit" type="number" min="0" max="600" required placeholder="36" />
+            </label>
+          </div>
+          <button class="primary" type="submit" id="submit-btn">
+            <span>Run decision</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          <p class="form-note">Amounts are in rupiah. The reviewer PIN is required only to override a review.</p>
+        </form>
+      </div>
+
+      <div class="card result-card" id="result-card">
+        <div class="card-head">
+          <h2>Decision</h2>
+          <span class="hint" id="result-model">-</span>
+        </div>
+        <div id="result-empty" class="empty">
+          <div class="empty-ring" aria-hidden="true"></div>
+          <p>Submit an application to see the model score, guardrail flags, and the routing decision.</p>
+        </div>
+        <div id="result-body" class="result-body" hidden aria-live="polite">
+          <div class="outcome-row">
+            <span class="outcome-pill" id="outcome-pill">-</span>
+            <span class="risk-band" id="risk-band">-</span>
+          </div>
+          <div class="meter">
+            <div class="meter-head"><span>Probability of default</span><strong id="risk-value">-</strong></div>
+            <div class="meter-track"><div class="meter-fill" id="meter-fill"></div></div>
+          </div>
+          <dl class="decision-facts">
+            <div><dt>Debt-to-income</dt><dd id="fact-dti">-</dd></div>
+            <div><dt>Loan-to-income</dt><dd id="fact-lti">-</dd></div>
+            <div><dt>Model version</dt><dd id="fact-model">-</dd></div>
+          </dl>
+          <div class="flags" id="flags"></div>
+          <p class="app-id">Application <code id="app-id">-</code></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card table-card">
+      <div class="card-head">
+        <h2>Operations queue</h2>
+        <div class="table-actions">
+          <span class="hint">Live from Postgres</span>
+          <button class="secondary" id="refresh-btn" type="button">Refresh</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Application</th>
+              <th>Amount</th>
+              <th>Tenor</th>
+              <th>Outcome</th>
+              <th>Risk</th>
+              <th>DTI</th>
+              <th>Submitted</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="apps-body">
+            <tr><td colspan="8" class="table-empty">No applications yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="how">
+      <article>
+        <h3>1. Model</h3>
+        <p>Logistic regression trained on 1,000 historical applications (UCI German Credit). 9 standardized features, weights stored in Postgres with the model version.</p>
+      </article>
+      <article>
+        <h3>2. Guardrails</h3>
+        <p>Deterministic policy checks (DTI, loan-to-income, employment, age) run next to the model. A hard block rejects; a soft flag routes to review; nobody overrides a block silently.</p>
+      </article>
+      <article>
+        <h3>3. Accountability</h3>
+        <p>Every submission and manual decision lands in an append-only audit log with actor, timestamp, and the flags that were visible at the time.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <p>Built by Muhamad Irfan Afriyansyah - Python, Postgres, and a deliberately small model.</p>
+    <p><a href="https://github.com/Irfandroid/credit-decision-engine" target="_blank" rel="noreferrer">GitHub</a> . <a href="https://github.com/Irfandroid/credit-decision-engine#readme" target="_blank" rel="noreferrer">README</a></p>
+  </footer>
+
+  <dialog id="review-dialog">
+    <form method="dialog" class="dialog-inner">
+      <h2>Manual decision</h2>
+      <p class="dialog-sub">Application <code id="dialog-app-id"></code></p>
+      <label class="field"><span>Reviewer name</span><input id="reviewer" type="text" minlength="3" required placeholder="e.g. risk.ops.1" /></label>
+      <label class="field"><span>Note</span><input id="review-note" type="text" placeholder="Why this decision?" /></label>
+      <label class="field"><span>Reviewer PIN</span><input id="review-pin" type="password" inputmode="numeric" required placeholder="Demo PIN: 246810" /></label>
+      <div class="dialog-actions">
+        <button class="secondary" value="cancel" type="button" id="cancel-review">Cancel</button>
+        <button class="danger" value="reject" type="button" id="reject-btn">Reject</button>
+        <button class="primary" value="approve" type="button" id="approve-btn">Approve</button>
+      </div>
+      <p class="dialog-error" id="dialog-error" role="alert"></p>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
