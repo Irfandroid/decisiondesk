@@ -190,12 +190,17 @@ of duration risk:
 
 ```
 $ python -m unittest discover -s ml/tests -v
-test_auc_floor ... ok
-test_duration_increases_risk ... ok
-test_model_artifact ... ok
-test_row_mapping ... ok
-test_sigmoid ... ok
-Ran 5 tests in 0.01s
+test_employment_and_credit_history_mapping ... ok
+test_row_maps_to_nine_features ... ok
+test_vehicle_and_home_purposes ... ok
+test_auc_perfect_separation ... ok
+test_auc_random_scores ... ok
+test_sigmoid_stays_in_range ... ok
+test_artifact_shape ... ok
+test_metrics_are_reasonable ... ok
+test_weights_are_finite ... ok
+----------------------------------------------------------------------
+Ran 9 tests in 0.004s
 OK
 ```
 
@@ -205,9 +210,12 @@ three real applications to the deployed database and asserts the routing:
 
 ```
 $ python db/tests/integration_test.py
-prime applicant       -> approved or manual_review (p=0.08)
-thin file             -> manual_review
-over-leveraged        -> auto_rejected
+prime applicant       -> manual_review (p=0.2253, dti=0.06944)
+over-leveraged        -> auto_rejected (dti=2.6)
+thin file             -> manual_review (flags=['thin_file'])
+manual review         -> approved by integration-test
+queue listing         -> 9 applications, all submitted rows present
+dashboard stats       -> total=9 manual_review=3
 integration test passed
 ```
 
